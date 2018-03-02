@@ -1,4 +1,4 @@
-Rachio Sprinkler (v1.2.0+)
+Rachio Sprinkler (v1.1.0+)
 ==========================
 
 This is a plugin for the [Indigo](http://www.indigodomo.com/) smart home
