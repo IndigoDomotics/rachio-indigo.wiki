@@ -1,47 +1,105 @@
-Rachio Sprinkler
-================
+Rachio Sprinkler (v1.2.0+)
+==========================
 
-This is a plugin for the [Indigo](http://www.indigodomo.com/) smart home server that will integrate [Rachio Sprinkler controllers](http://rachio.com) as standard Indigo sprinkler devices.
+This is a plugin for the [Indigo](http://www.indigodomo.com/) smart home
+server that will integrate [Rachio Sprinkler controllers](http://rachio.com)
+as standard Indigo sprinkler devices.
 
 ### Requirements
 
-Any Rachio device that is supported by [v1 of their API](https://rachio.readme.io/v1.0/docs) is supported.
+Any Rachio device that is supported by [v1 of their API](https://rachio.readme.io/v1.0/docs)
+is supported.
 
 ### Installation Instructions
 
-1. Download latest release [here](https://github.com/IndigoDomotics/rachio-indigo/releases).
+1. Download latest release [here](http://www.indigodomo.com/pluginstore/12/).
 2. Follow [standard plugin installation process](http://wiki.indigodomo.com/doku.php?id=indigo_7_documentation:getting_started#installing_plugins_configuring_plugin_settings_permanently_removing_plugins).
 
 ### Usage
 
-To configure the plugin, you need to enter your API access token into the plugin's config dialog (**`Plugins->Rachio Sprinklers->Configure...`**).
+To configure the plugin, you need to enter your API access token into
+the plugin's config dialog (**`Plugins->Rachio Sprinklers->Configure...`**).
 
-![Plugin Config Dialog](https://github.com/IndigoDomotics/rachio-indigo/wiki/images/plugin-config.png)
+![Plugin Config Dialog](images/plugin-config.png)
 
-You can find your API key in your Rachio web account. You probably don't need to adjust the API timeout, but if you have frequent timeout errors then increasing by a couple of seconds may help.
+You can find your API key in your Rachio web account. You probably don't
+need to adjust the API timeout, but if you have frequent timeout errors
+then increasing by a couple of seconds may help.
 
-Once you have the plugin configured, you can use the standard [Indigo device creation process](http://wiki.indigodomo.com/doku.php?id=indigo_7_documentation:overview#devices). Select **`Rachio Sprinklers`** as the type and **`Rachio Sprinkler Controller`** as the model. When you do that, you'll get the **`Configure Rachio Sprinkler Controller`** dialog:
+Note the **`Polling interval`** field: Rachio rate limits API calls to
+1700 per day (as of 2/27/2018), so keeping the polling interval at a
+minimum of once every 3 minutes is required to make sure **commands to control
+your sprinkler don't fail** because you exceed the threshold.
+If you have multiple controllers, you  might need to increase that number
+because the rate limit is per Rachio Account, not per controller. Also,
+there is a custom Event (listed below) that will allow you to fire
+Indigo triggers if you cross the threshold.
 
-![Sprinkler Config Dialog](https://github.com/IndigoDomotics/rachio-indigo/wiki/images/sprinkler-config.png)
+Once you have the plugin configured, you can use the standard
+[Indigo device creation process](http://wiki.indigodomo.com/doku.php?id=indigo_7_documentation:overview#devices).
+Select **`Rachio Sprinklers`** as the type and **`Rachio Sprinkler Controller`**
+as the model. When you do that, you'll get the **`Configure Rachio Sprinkler Controller`**
+dialog:
 
-Select a Rachio device from the first popup and select US (imperial) or Metric for units of measure when retrieving weather data. Save the dialog.
+![Sprinkler Config Dialog](images/sprinkler-config.png)
 
-This will create a standard [Indigo sprinkler device](http://wiki.indigodomo.com/doku.php?id=indigo_7_documentation:overview#sprinkler_controls), which works like any other sprinkler device. There are some differences though: the Rachio device will have a bunch of extra states that show information about the device, including current weather conditions and a two week forecast. See below for details on the extra states.
+Select a Rachio device from the first popup and select US (imperial) or
+Metric for units of measure when retrieving weather data. Save the dialog.
 
-**NOTE** - when Indigo is running Indigo schedules, the Rachio apps and website may not correctly display the status of the sprinkler. This has been reported to Rachio, but there is currently no way around it. If you are using standard Indigo sprinkler schedules, then you'll want to always check the status via Indigo (or Indigo Touch) as you may not see correct information in the Rachio apps. Indigo will always show correct status regardless of whether it's running an Indigo schedule or one stored in the Rachio.
+This will create a standard [Indigo sprinkler device](http://wiki.indigodomo.com/doku.php?id=indigo_7_documentation:overview#sprinkler_controls),
+which works like any other sprinkler device. There are some differences
+though: the Rachio device will have a bunch of extra states that show
+information about the device, including current weather conditions and a
+two week forecast. See below for details on the extra states.
+
+**NOTE** - when Indigo is running Indigo schedules, the Rachio apps and
+website may not correctly display the status of the sprinkler. This has
+been reported to Rachio, but there is currently no way around it. If you
+are using standard Indigo sprinkler schedules, then you'll want to always
+check the status via Indigo (or Indigo Touch) as you may not see correct
+information in the Rachio apps. Indigo will always show correct status
+regardless of whether it's running an Indigo schedule or one stored in
+the Rachio.
+
+### Events
+
+The plugin supports a couple of custom events that you can use in Triggers:
+
+* **Sprinkler Operational Errors** - Allows you to define triggers when
+various errors occur when Indigo tries to control the sprinkler.
+* **API Communication Errors** - Given that controlling the Rachio requires
+communication with their cloud servers, it's important to know when
+that communication fails. You can use this event type to define triggers
+to catch these types of errors for notification purposes.
+* **Plugin Update Available** - This event will fire whenever there is
+an update to the plugin available. If you create an Indigo variable
+named "Rachio_Sprinklers_Available_Version", it will be updated whenever
+a new plugin version is available with the version string (i.e. '1.2.3').
 
 ### Actions
 
 The plugin supports a couple of custom actions:
 
-* **Run Rachio Schedule** - Allows you to immediately run a schedule defined in the Rachio interface. Note that onlysome Rachio schedules can be run on demand.
-* **Set Seasonal Adjustment** - Allow's the user to set a seasonal adjustment for the specified schedule. The value is a percentage from -100% to 100% of the standard/specified runtime.
-* **Set Standby Mode** - Allows the user to set the controller's standby mode. If the controller is in standby mode, it is not automatically running any of it's built-in schedules or performing any other logic. Indigo would be the only thing controlling any watering done by the controller. Standby mode is off by default. Note - Indigo schedules will run correctly even if the controller is not in standby mode.
+* **Run Rachio Schedule** - Allows you to immediately run a schedule
+defined in the Rachio interface. Note that onlysome Rachio schedules
+can be run on demand.
+* **Set Seasonal Adjustment** - Allow's the user to set a seasonal
+adjustment for the specified schedule. The value is a percentage from
+-100% to 100% of the standard/specified runtime.
+* **Set Standby Mode** - Allows the user to set the controller's standby
+mode. If the controller is in standby mode, it is not automatically
+running any of it's built-in schedules or performing any other logic.
+Indigo would be the only thing controlling any watering done by the
+controller. Standby mode is off by default. Note - Indigo schedules
+will run correctly even if the controller is not in standby mode.
 
 
 ### States
 
-Rachio Indigo devices have a lot of custom states. Some describe attributes of the controller device itself, most of which are dedicated to current weather conditions and forecast data. We'll define the device information states first, then the forecast data states.
+Rachio Indigo devices have a lot of custom states. Some describe
+attributes of the controller device itself, most of which are dedicated
+to current weather conditions and forecast data. We'll define the device
+information states first, then the forecast data states.
 
 #### Device Information
 
@@ -82,7 +140,10 @@ These states represent the current weather conditions. Any totals are for the da
 
 #### Weather Forecast
 
-Forecast data is available for 14 days including the current day. In the list below, substitute the value of the **_#_** in the state names for the day. 0=Today, 1=Tomorrow, all the way to 13, which is today + 13 days on the calendar.
+Forecast data is available for 14 days including the current day. In the
+list below, substitute the value of the **_#_** in the state names for
+the day. 0=Today, 1=Tomorrow, all the way to 13, which is today + 13 days
+on the calendar.
 
 | State                        | Type    | Description                                                                                                                    |
 |:-----------------------------|:--------|:-------------------------------------------------------------------------------------------------------------------------------|
@@ -115,7 +176,9 @@ Forecast data is available for 14 days including the current day. In the list be
 | sleet               | Sleeting                     |
 | snow                | Snowing                      |
 
-Probably the best use of these enumerated values is for custom state images on control pages. If you come up with some nice images, share them in the [Contribution Library](https://www.indigodomo.com/library/).
+Probably the best use of these enumerated values is for custom state
+images on control pages. If you come up with some nice images, share them
+in the [Contribution Library](https://www.indigodomo.com/library/).
 
 ### Troubleshooting
 
@@ -123,4 +186,5 @@ Debugging information is written to the plugin's log file, located here:
 
 `/Library/Application Support/Perceptive Automation/Indigo 7/Logs/opensource.rachio/plugin.log`
 
-Feel free to dig through there to see if there's anything helpful. Post questions on [the Rachio plugin topic on our forums](http://forums.indigodomo.com/viewtopic.php?f=65&t=18321).
+Feel free to dig through there to see if there's anything helpful. Post
+questions on [the Rachio plugin topic on our forums](http://forums.indigodomo.com/viewtopic.php?f=65&t=18321).
